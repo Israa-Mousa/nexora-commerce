@@ -57,7 +57,6 @@
 
         <link rel="stylesheet" href="{{ asset('themes/shop/nexora/nexora.css') }}?v={{ filemtime(public_path('themes/shop/nexora/nexora.css')) }}">
 
-        <link rel="preload" as="image" href="{{ asset('themes/shop/nexora/hero-still-life.svg') }}">
 
         <link
             rel="preconnect"

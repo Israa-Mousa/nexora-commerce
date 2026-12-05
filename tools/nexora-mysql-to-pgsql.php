@@ -150,7 +150,7 @@ function write_backup_line($file, string $line): void
     }
 }
 
-function write_pg_backup(PDO $pg, array $tables, string $database, string $root): array
+function write_pg_backup(PDO $pg, array $tables, string $database, string $root, string $prefix = 'render-before-import'): array
 {
     $directory = $root.DIRECTORY_SEPARATOR.'storage'.DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'nexora-backups';
 
@@ -158,7 +158,7 @@ function write_pg_backup(PDO $pg, array $tables, string $database, string $root)
         throw new RuntimeException('Could not create the local backup directory.');
     }
 
-    $path = $directory.DIRECTORY_SEPARATOR.'render-before-import-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.jsonl';
+    $path = $directory.DIRECTORY_SEPARATOR.$prefix.'-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.jsonl';
     $file = fopen($path, 'xb');
 
     if (! $file) {
@@ -357,9 +357,13 @@ function restore_pg_backup(PDO $pg, string $path, string $database, array $pgTab
 }
 
 $restorePath = null;
+$backupOnly = false;
 foreach (array_slice($argv, 1) as $argument) {
     if (str_starts_with($argument, '--restore=')) {
         $restorePath = substr($argument, strlen('--restore='));
+    }
+    if ($argument === '--backup-only') {
+        $backupOnly = true;  // read the Render database into a local file; change nothing
     }
 }
 
@@ -384,6 +388,21 @@ if (! $pgTables) {
 }
 
 $dependencies = get_pg_dependencies($pg);
+
+if ($backupOnly) {
+    try {
+        $tables = order_pg_tables(array_values(array_filter($pgTables, fn ($table) => $table !== 'migrations')), $dependencies);
+        $pg->exec('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');  // one consistent snapshot, no writes
+        [$path, $rows] = write_pg_backup($pg, $tables, ltrim($u['path'], '/'), $root, 'render-backup');
+        $pg->exec('COMMIT');
+        echo "Render database saved locally: $path ($rows rows).\n";
+        echo 'Put it back into a Render database later with -RestoreBackup "'.$path."\"\n";
+        exit(0);
+    } catch (Throwable $e) {
+        fwrite(STDERR, "The backup did not finish. {$e->getMessage()}\n");
+        exit(1);
+    }
+}
 
 if ($restorePath) {
     try {
