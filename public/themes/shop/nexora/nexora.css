@@ -634,3 +634,8 @@ html.nx-js .nx-card[data-nx-reveal].is-visible:hover { transform: translateY(-3p
     .nexora-category-intro { grid-template-columns: 1fr; }
     .nexora-category-intro__media { display: none; }
 }
+
+/* v8: lift product images off the blush backgrounds */
+.nexora-category-intro__media { box-shadow: 0 0 0 8px var(--nx-white), 0 24px 48px -22px rgb(110 31 55 / 45%); }
+.nx-card__media { box-shadow: inset 0 0 0 1px rgb(142 44 72 / 6%); }
+.nx-card:hover { box-shadow: var(--nx-shadow); }
