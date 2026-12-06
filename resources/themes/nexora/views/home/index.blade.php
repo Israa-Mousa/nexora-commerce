@@ -7,7 +7,7 @@
 
     $metaTitle = $channel->home_seo['meta_title'] ?? $t('Nexora | Beauty & Personal Care', 'نيكسورا | متجر الجمال والعناية الشخصية');
 
-    $art = fn (string $file) => asset('themes/shop/nexora/beauty/'.$file);
+    $art = fn (string $file) => asset('themes/shop/nexora/beauty/'.$file).'?v='.@filemtime(public_path('themes/shop/nexora/beauty/'.$file));
 
     $categoryRepository = app(\Webkul\Category\Repositories\CategoryRepository::class);
 

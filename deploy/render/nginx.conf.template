@@ -35,9 +35,16 @@ http {
         location = /robots.txt  { access_log off; log_not_found off; }
 
         # Long-lived caching for built, versioned and theme assets
-        location ~* ^/(build|themes|storage|cache)/.+\.(css|js|woff2?|svg|png|jpe?g|webp|gif|ico)$ {
+        location ~* ^/build/.+\.(css|js|woff2?|svg|png|jpe?g|webp|gif|ico)$ {
             expires 30d;
             add_header Cache-Control "public, max-age=2592000";
+            try_files $uri /index.php?$query_string;
+        }
+
+        # Theme and product images keep their names when replaced, so browsers re-check them daily
+        location ~* ^/(themes|storage|cache)/.+\.(css|js|woff2?|svg|png|jpe?g|webp|gif|ico)$ {
+            expires 1d;
+            add_header Cache-Control "public, max-age=86400";
             try_files $uri /index.php?$query_string;
         }
 
